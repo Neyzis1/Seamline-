@@ -1,0 +1,41 @@
+{
+  "detected": 6,
+  "largest": 6,
+  "groups": [
+    6
+  ],
+  "text": "THE SIGNAL IS CLEAR.\nKEEP THIS NOTE SAFE.",
+  "ocr_note": "Automatic OCR. Check the original image, especially handwriting.",
+  "links": [
+    {
+      "a": 3,
+      "b": 4,
+      "score": 218.1,
+      "mean_edge_error_px": 0.65
+    },
+    {
+      "a": 1,
+      "b": 6,
+      "score": 216.8,
+      "mean_edge_error_px": 0.64
+    },
+    {
+      "a": 2,
+      "b": 5,
+      "score": 194.8,
+      "mean_edge_error_px": 0.61
+    },
+    {
+      "a": 3,
+      "b": 5,
+      "score": 145.0,
+      "mean_edge_error_px": 0.7
+    },
+    {
+      "a": 1,
+      "b": 5,
+      "score": 136.1,
+      "mean_edge_error_px": 0.65
+    }
+  ]
+}

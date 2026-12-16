@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seamline • manual review</title>
+<style>body{background:#1a1715;color:#eee6db;margin:20px auto;max-width:1170px;padding:0 12px;font:16px system-ui}a{color:#f6bf94}canvas{width:100%;height:auto;background:#474038;touch-action:none}button{padding:7px 12px;margin:3px}input{width:75px}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}</style>
+<a href="report.html">← Report</a><h1>Review paper joins</h1>
+<p>Drag a fragment. Press Q or E to rotate it by 2°. Export saves a PNG made from the input photo.</p>
+<header><strong id="pick">No fragment selected</strong><button id="ccw">↶ 2°</button><button id="cw">↷ 2°</button><input id="ang" type="number" step="1" aria-label="Rotation angle"><button id="auto">Automatic layout</button><button id="input">Original layout</button><button id="save">Export PNG</button></header>
+<canvas id="canvas" width="1160" height="700"></canvas>
+<script>
+const data=__PIECES__, cv=document.querySelector('canvas'), ctx=cv.getContext('2d');
+const picked=document.querySelector('#pick'), ang=document.querySelector('#ang');
+const sprites=data.map(p=>{const im=new Image();im.src=p.file;im.onload=()=>draw();return im});
+let sel=-1, drag=null, layout='auto', order=data.map((p,i)=>i), positions;
+function load(which){layout=which;sel=-1;drag=null;order=data.map((p,i)=>i);positions=data.map(p=>p[which].slice());draw()}
+function draw(){
+ if(!positions)return;
+ ctx.clearRect(0,0,cv.width,cv.height);
+ for(const i of order){
+  const [x,y,a,k]=positions[i], im=sprites[i];
+  if(!im.complete||!im.naturalWidth)continue;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(k,k);
+  ctx.drawImage(im,-im.width/2,-im.height/2);
+  if(i===sel){ctx.strokeStyle='#e8a577';ctx.lineWidth=2/k;ctx.strokeRect(-im.width/2,-im.height/2,im.width,im.height)}
+  ctx.restore()
+ }
+ picked.textContent=sel<0?'No fragment selected':'Fragment '+(sel+1);
+ if(sel>=0&&document.activeElement!==ang)ang.value=Math.round(positions[sel][2]*180/Math.PI)
+}
+function pos(e){const a=cv.getBoundingClientRect();return [(e.clientX-a.left)*cv.width/a.width,(e.clientY-a.top)*cv.height/a.height]}
+cv.onpointerdown=e=>{
+ const [x,y]=pos(e);sel=-1;
+ for(const i of order.slice().reverse()){
+  const [px,py,a,k]=positions[i],im=sprites[i],c=Math.cos(a),s=Math.sin(a);
+  const u=(c*(x-px)+s*(y-py))/k+im.width/2,v=(-s*(x-px)+c*(y-py))/k+im.height/2;
+  if(u>=0&&v>=0&&u<im.width&&v<im.height){sel=i;drag=[x-px,y-py];order=order.filter(j=>j!==i).concat(i);break}
+ }
+ if(sel>=0)cv.setPointerCapture(e.pointerId);draw()
+};
+cv.onpointermove=e=>{if(!drag||sel<0)return;const [x,y]=pos(e);positions[sel][0]=x-drag[0];positions[sel][1]=y-drag[1];draw()};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+function turn(d){if(sel<0)return;positions[sel][2]+=d*Math.PI/180;draw()}
+document.querySelector('#cw').onclick=()=>turn(2);document.querySelector('#ccw').onclick=()=>turn(-2);
+ang.onchange=()=>{if(sel>=0&&ang.value!==''){positions[sel][2]=+ang.value*Math.PI/180;draw()}};
+window.onkeydown=e=>{if(e.target instanceof HTMLInputElement)return;if(e.key.toLowerCase()==='q')turn(-2);if(e.key.toLowerCase()==='e')turn(2)};
+document.querySelector('#auto').onclick=()=>load('auto');document.querySelector('#input').onclick=()=>load('source');
+document.querySelector('#save').onclick=()=>{const old=sel;sel=-1;draw();const link=document.createElement('a');link.download='Seamline_manual.png';link.href=cv.toDataURL();link.click();sel=old;draw()};
+load('auto');
+</script>
